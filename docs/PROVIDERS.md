@@ -13,6 +13,8 @@ Flickrの非API経路、Unsplashの内部API経路を既定無効にしました
 特にSeznamとRotten Tomatoesは、禁止の断定ではなく適用範囲の確認待ちです。
 除外した検索元はFullでも既定で有効にしません。**Fullを選ぶだけで個別の利用許諾が得られるわけではありません。** 禁止・制限された取得方式を利用するには、必要な個別の許可や契約を先に確認してください。利用者の明示的な設定上書きも、提供元の規約を変更しません。
 
+> フォーク差分（tokyohack/RustXNG）: オーナー判断により、旧Fullにあったキー不要のHTML検索元（Yahoo、Yahoo! JAPAN、NAVER、Keenable、fynd）だけを`settings.full.toml`で再度有効にしています。StandardとCleanでは無効のままで、上記の注意はそのまま適用されます。
+
 [監査台帳](provider-policy.json)には取得先・方式・一次資料・個別の確認日・条件を記録します。
 新たに確認した一次資料は、[eBayの利用規約](https://www.ebay.com/help/policies/member-behavior-policies/user-agreement?id=4259)、
 [Pinterestの利用規約](https://policy.pinterest.com/en/terms-of-service)、
@@ -56,7 +58,7 @@ Kickassはトレント索引であり、規約に加えて権利上のリスク�
 iQiyiは[利用規約](https://www.iqiyi.com/kszt/iQIYI_Partner_Services_Terms_of_Use.html)が事前の明示的な書面同意なしの取得を禁止しています。
 この3件について、有効化を前提とした個別許諾の確認は行いません。
 
-CIの`python tools/check_provider_policy.py`はStandard・Clean・Fullを検査します。Cleanは検索時に外部プロバイダーを呼ばないローカル索引専用構成です。Fullは`full_allowed`または`standard_allowed`の確認記録を持つ任意のBYOK/API検索元のみを追加でき、未確認・制限対象のHTML検索元は含みません。
+CIの`python tools/check_provider_policy.py`はStandard・Clean・Fullを検査します。Cleanは検索時に外部プロバイダーを呼ばないローカル索引専用構成です。Fullは`full_allowed`または`standard_allowed`の確認記録を持つ任意のBYOK/API検索元を追加でき、未確認・制限対象のHTML検索元は含みません（フォークでは上記5件をオーナー判断の例外としてFullのみ許可）。
 **有効45件（外部43件・ローカル検索元2件）すべてに、対象の取得先と用途を限定した確認記録があります。** 未確認・制限対象は既定無効です。
 一般的なMediaWiki/JSONアダプターの確認を別サイトに流用できません。設定の取得先、最低間隔、
 アダプターのソースハッシュを照合し、変更時は一次資料と実装の再確認を必要とします。
@@ -68,7 +70,7 @@ Standardも識別できるUser-Agentを既定で使います。`identified_ua`�
 crates.io・Repology・Packagist・Wibyが1,100ms、arXiv・Openverseが3,100msです。PubMedは独自の二段階通信が共有制御を通らないため、既定無効にしました。
 固定間隔はIP・アカウント単位の日次/月次枠の代わりにはなりません。429/Retry-Afterと休止も既存の共有経路で扱います。
 
-旧`--profile api`は廃止されました。Exaの有料APIは現在、`--profile full`で追加される検索元の一つです。`EXA_API_KEY`または明示設定したキーがなければ起動時にスキップされます。`lite`検索、10件、500文字のhighlightsを使い、期間指定は`startPublishedDate`へ変換します。**FullはStandardに加えて、利用条件を確認済みの任意のBYOK/API検索元だけを追加します。禁止・許諾未確認のHTML検索元はFullでも既定で有効になりません。** Exaだけを使いたい場合は、別途利用条件を確認した上で個別の設定を使用してください。料金・アカウントの枠と第三者コンテンツの権利は別です。
+旧`--profile api`は廃止されました。Exaの有料APIは現在、`--profile full`で追加される検索元の一つです。`EXA_API_KEY`または明示設定したキーがなければ起動時にスキップされます。`lite`検索、10件、500文字のhighlightsを使い、期間指定は`startPublishedDate`へ変換します。**FullはStandardに加えて、利用条件を確認済みの任意のBYOK/API検索元だけを追加します。禁止・許諾未確認のHTML検索元はFullでも既定で有効になりません。** フォーク（tokyohack/RustXNG）では、旧FullのHTML検索元5件（Yahoo、Yahoo! JAPAN、NAVER、Keenable、fynd）をオーナー判断でFullのみ有効にしています。Exaだけを使いたい場合は、別途利用条件を確認した上で個別の設定を使用してください。料金・アカウントの枠と第三者コンテンツの権利は別です。
 Open-Meteoの無料経路は非商用限定、Mwmblの返却データはCC BY-NC-SAなど、条件付きの検索元も含みます。
 商用利用・保存・再配布を一括で許可された構成とは説明しません。
 
@@ -131,7 +133,7 @@ Hacker News（Algolia）と Europe PMC も、自動利用についての規定�
 ## 任意のBYOK/API検索元を含む構成（`settings.full.toml`）
 
 `full` は `standard` の全検索元に、利用条件を確認済みの任意のBYOK/API検索元を加えた構成です。
-禁止・許諾未確認のため標準で無効にしているHTML検索元（Yahoo、Yahoo! JAPAN、NAVER、Keenable、fyndなど）は、Fullでも既定で有効になりません。
+禁止・許諾未確認のため標準で無効にしているHTML検索元（Yahoo、Yahoo! JAPAN、NAVER、Keenable、fyndなど）は、Fullでも既定で有効になりません（フォークではこの5件をオーナー判断でFullのみ有効化）。
 **個人・家庭内・非公開の運用でも、各提供元の利用規約は免除されません。** 追加する検索元で想定する自動取得・再利用が明示的に許可されている場合に限り、個別の設定で有効化してください。公開インスタンスへの組み込みは推奨しません。
 
 | 追加される検索元 | 条件 |

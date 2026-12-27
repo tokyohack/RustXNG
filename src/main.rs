@@ -937,7 +937,10 @@ fn profile_notice(profile: Profile) -> Option<&'static str> {
              TAVILY_API_KEY, SERPER_API_KEY, FIRECRAWL_API_KEY, or Marginalia `api_key`) \
              to the standard set. Note Tavily's data/training terms and Firecrawl's \
              commercial-use restrictions, and review each provider's terms, billing, and \
-             data-reuse conditions in docs/PROVIDERS.md before sending queries.",
+             data-reuse conditions in docs/PROVIDERS.md before sending queries. \
+             This fork (tokyohack/RustXNG) also re-enables legacy keyless HTML \
+             engines (Yahoo, Yahoo! JAPAN, NAVER, Keenable, fynd) in full by \
+             owner decision; review their terms before sending queries.",
         ),
         Profile::Standard | Profile::Clean => None,
     }
@@ -1025,6 +1028,7 @@ mod tests {
         assert!(notice.contains("commercial"), "{notice}");
         assert!(notice.contains("docs/PROVIDERS.md"), "{notice}");
         assert!(notice.contains("terms"), "{notice}");
+        assert!(notice.contains("HTML engines"), "{notice}");
         assert!(profile_notice(Profile::Standard).is_none());
         assert!(profile_notice(Profile::Clean).is_none());
     }

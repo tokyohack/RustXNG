@@ -1916,7 +1916,8 @@ pub enum Profile {
     #[default]
     Standard,
     /// `settings.full.toml`: `standard` plus policy-reviewed optional BYOK API providers
-    /// skipped at startup when their key is unset. Operator billing and terms apply.
+    /// skipped at startup when their key is unset, and (in the tokyohack fork) the legacy
+    /// keyless HTML engines re-enabled by owner decision. Operator billing and terms apply.
     Full,
     /// `settings.clean.toml`: search only locally prebuilt crawl and dump indexes.
     Clean,
@@ -3120,7 +3121,7 @@ engines:
         assert!(!enabled(&standard, "exaapi"));
         for name in ["yahoo", "yahoo japan", "naver", "keenable", "fynd"] {
             assert!(!enabled(&standard, name), "{name} enabled in Standard");
-            assert!(!enabled(&full, name), "{name} enabled in Full");
+            assert!(enabled(&full, name), "{name} disabled in Full");
         }
         assert!(!enabled(&standard, "openalex"));
         assert!(standard.enabled_engines().all(|e| enabled(&full, &e.name)));

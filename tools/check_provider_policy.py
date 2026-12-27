@@ -17,6 +17,10 @@ ROOT = Path(__file__).resolve().parent.parent
 # 期限切れは自動的な無効化ではなく、再確認を要求するエラーとして扱う。
 REVIEW_MAX_AGE_DAYS = 365
 
+# Fork (tokyohack/RustXNG) owner decision: these legacy keyless HTML engines are
+# re-enabled only in the Full profile. Standard/Clean keep the upstream policy.
+FORK_FULL_HTML_ENGINES = frozenset({"yahoo", "yahoo japan", "naver", "keenable", "fynd"})
+
 
 def identity(engine: dict) -> dict:
     return {
@@ -116,6 +120,8 @@ def validate(settings: dict, policy: dict, pending: dict, profile: str = "standa
             errors.append(f"{name}: overlay-only engine requires an explicit engine type")
             continue
         module = engine.get("engine", name)
+        if profile == "full" and name in FORK_FULL_HTML_ENGINES:
+            continue
         review = review_for(engine, policy)
         allowed = review.get("standard_allowed")
         full_allowed = profile == "full" and review.get("full_allowed") is True

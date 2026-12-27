@@ -5,7 +5,14 @@ import json
 import tomllib
 import unittest
 
-from check_provider_policy import ROOT, identity, profile_settings, spacing_for, validate
+from check_provider_policy import (
+    FORK_FULL_HTML_ENGINES,
+    ROOT,
+    identity,
+    profile_settings,
+    spacing_for,
+    validate,
+)
 
 
 class ProviderPolicyTests(unittest.TestCase):
@@ -27,6 +34,17 @@ class ProviderPolicyTests(unittest.TestCase):
                 settings = profile_settings(self.settings, overlay)
                 errors = validate(settings, self.policy, self.pending, "full")
                 self.assertIn("unreviewed: Full provider needs", " ".join(errors))
+
+    def test_fork_html_engines_apply_only_to_full(self) -> None:
+        overlay = {
+            "engines": [{"name": name, "disabled": False} for name in FORK_FULL_HTML_ENGINES]
+        }
+        settings = profile_settings(self.settings, overlay)
+        self.assertEqual(validate(settings, self.policy, self.pending, "full"), [])
+        for profile in ("standard", "clean"):
+            errors = " ".join(validate(settings, self.policy, self.pending, profile))
+            for name in FORK_FULL_HTML_ENGINES:
+                self.assertIn(f"{name}: ", errors)
 
     def test_operator_key_review_applies_only_to_full(self) -> None:
         settings = profile_settings(self.settings, {"engines": [{"name": "exaapi", "disabled": False}]})

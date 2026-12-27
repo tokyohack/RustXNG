@@ -1,5 +1,8 @@
 # Full adds reviewed APIs to Standard. Each additional API is skipped at
 # startup unless the operator supplies a key. Provider terms and charges apply.
+# Fork (tokyohack/RustXNG): the owner re-enabled the legacy keyless HTML engines
+# below for Full only. Upstream disabled them over provider terms; Standard and
+# Clean keep them disabled.
 # Use `--profile full` so the Full startup notice is printed; use `--config`
 # only for your own operator override file.
 #
@@ -66,4 +69,31 @@ disabled = true
 # Marginalia Search API. Set api_key in a private overlay (commercial metered key for commercial use).
 [[engines]]
 name = "marginalia"
+disabled = false
+
+# Fork owner decision (tokyohack/RustXNG): re-enable legacy HTML engines in Full.
+# No API key is needed. Provider terms still apply to each site; see docs/PROVIDERS.md.
+# Yahoo (US): terms 2.4(9) prohibit automated access.
+[[engines]]
+name = "yahoo"
+disabled = false
+
+# Yahoo! JAPAN: help page prohibits scraping except for indexing crawls.
+[[engines]]
+name = "yahoo japan"
+disabled = false
+
+# NAVER: consistency with the published terms is unconfirmed.
+[[engines]]
+name = "naver"
+disabled = false
+
+# Keenable: calls the public endpoint without an API key.
+[[engines]]
+name = "keenable"
+disabled = false
+
+# fynd: small HTML engine (generic xpath adapter) whose terms were not reviewed.
+[[engines]]
+name = "fynd"
 disabled = false
